@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block titulo %}- Cadastro de Serviços{% endblock titulo %}
+
+{% block conteudo %}
+<style>
+
+    .form-control, 
+    select.form-control,
+    .select2-container--default .select2-selection--single {
+        height: 46px !important;
+        border-radius: 8px !important;
+        border: 1px solid #d1d3e2 !important;
+        background-color: #ffffff !important;
+        color: #3a3b45 !important;
+        font-size: 0.95rem !important;
+        width: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        padding-left: 12px !important;
+        transition: all 0.2s ease-in-out !important;
+        
+
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        
+
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23858796' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 12px center !important;
+        background-size: 16px !important;
+    }
+
+
+    .select2-container--default .select2-selection--single,
+    .select2-container--default:hover .select2-selection--single,
+    .select2-container--open .select2-selection--single,
+    .select2-container--focus .select2-selection--single,
+    .form-control:hover,
+    .form-control:focus {
+        border-radius: 8px !important; 
+        outline: none !important;
+    }
+
+    .form-control:focus,
+    .select2-container--open .select2-selection--single {
+        border-color: #4e73df !important;
+        box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.1) !important;
+    }
+
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        display: none !important; 
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #3a3b45 !important;
+        font-weight: 700 !important;
+        line-height: 44px !important;
+        padding-left: 0 !important;
+    }
+
+
+    .select2-container--default .select2-selection--single .select2-selection__clear {
+        margin-right: 30px !important; 
+        color: #e74a3b !important;
+        font-weight: bold;
+    }
+
+
+    .select2-dropdown {
+        border-radius: 8px !important;
+        border: 1px solid #d1d3e2 !important;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1) !important;
+        overflow: hidden; 
+    }
+
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #f8f9fc !important;
+        color: #4e73df !important;
+    }
+
+
+    select.form-control {
+        cursor: pointer;
+        padding-right: 40px !important; 
+    }
+
+    .card-custom { border-radius: 15px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .section-title { font-size: 0.85rem; text-transform: uppercase; color: #5a5c69; font-weight: bold; }
+    .btn-custom { border-radius: 10px; padding: 10px 25px; font-weight: 600; }
+    .btn-custom:hover {
+        transform: translateY(-2px);
+    }
+
+</style>
+
+<div class="container-fluid py-4">
+    <div class="card card-custom">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h2 class="m-0 text-dark font-weight-bold">
+                <i class="fa fa-pencil-square-o"></i> 
+                {% if form.instance.id %}Editar{% else %}Inserir{% endif %} Serviço
+            </h2>
+        </div>
+
+        <div class="card-body p-4">
+            <form method="post" id="servicoForm" data-propriedades-url="{% url 'servicos:ajax_load_propriedades' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="p-4 mb-4 bg-light rounded-lg border">
+                    <p class="section-title mb-3"><i class="fa fa-id-card"></i> Identificação</p>
+                    <div class="form-row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-dark"><strong>Pessoa</strong></label>
+                            {{ form.pessoa|add_class:"form-control"|attr:"id:id_pessoa" }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-dark"><strong>Propriedade Relacionada</strong></label>
+                            {{ form.propriedade|add_class:"form-control"|attr:"id:id_propriedade" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 mb-4 bg-white rounded-lg border shadow-sm">
+                    <p class="section-title mb-3"><i class="fa fa-info-circle"></i> Detalhes do Serviço</p>
+                    <div class="form-row">
+                        <div class="col-md-5 mb-3">
+                            <label class="text-dark"><strong>Tipo de Serviço</strong></label>
+                            {{ form.nome_servico|add_class:"form-control" }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-dark"><strong>Status</strong></strong></label>
+                            {{ form.status|add_class:"form-control" }}
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="text-dark"><strong>Data da Execução</strong></label>
+                            {{ form.data_servico|add_class:"form-control"|attr:"type:date" }}
+                        </div>
+                    </div>
+                    <div class="form-row mt-2">
+                        <div class="col-md-12">
+                            <label class="text-dark"><strong></strong>Descrição / Observações</strong></label>
+                            {{ form.descricao|add_class:"form-control"|attr:"rows:3" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-start mt-4">
+                    <a href="javascript:history.back()" class="btn btn-dark border btn-custom mr-3 shadow-sm ">
+                        <i class="fa fa-arrow-left"></i> Voltar
+                    </a>
+                    <button type="submit" class="btn btn-success btn-custom shadow-sm px-5">
+                        <i class="fa fa-check-circle"></i> Salvar Registro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script>
+    var checkJquery = setInterval(function() {
+        if (window.jQuery) {
+            clearInterval(checkJquery);
+            $.getScript("https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js", function() {
+                $('#id_pessoa').select2({
+                    placeholder: "Pesquise por nome...",
+                    allowClear: true,
+                    width: '100%'
+                });
+
+                $('#id_pessoa').on('change', function() {
+                    var pessoaId = $(this).val();
+                    var url = $("#servicoForm").attr("data-propriedades-url");
+                    if (pessoaId) {
+                        $.ajax({
+                            url: url,
+                            data: { 'pessoa_id': pessoaId },
+                            success: function(data) {
+                                $("#id_propriedade").html(data);
+                            }
+                        });
+                    }
+                });
+            });
+        }
+    }, 100);
+</script>
+{% endblock conteudo %}

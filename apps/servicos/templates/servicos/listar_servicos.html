@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block titulo %}- Listagem de Serviços{% endblock titulo %}
+
+{% block conteudo %}
+<style>
+    .table-responsive {
+        overflow-x: auto !important;
+        overflow-y: visible !important; 
+        padding: 15px !important; 
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    
+    .btn-custom { border-radius: 10px; padding: 10px 25px; font-weight: 600; }
+    .btn-custom:hover { transform: translateY(-2px); }
+
+    .table {
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        margin-top: -10px;
+    }
+
+    .table thead th {
+        background-color: #f8f9fc !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #e3e6f0 !important;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        padding: 18px 10px !important;
+        border-top: none !important;
+    }
+
+    .table tbody tr:nth-child(odd) { background-color: #ffffff !important; }
+    .table tbody tr:nth-child(even) { background-color: #f4f6f9 !important; }
+
+    .table tbody tr {
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        position: relative; /* Para o z-index funcionar */
+    }
+
+    .table tbody tr:hover {
+        transform: scale(1.01);
+        box-shadow: 0 8px 15px rgba(0,0,0,0.1) !important;
+        z-index: 99; /* Fica por cima das outras linhas */
+        position: relative;
+    }
+
+    .table td {
+        padding: 12px 10px !important;
+        vertical-align: middle !important;
+        border: none !important;
+    }
+
+    .data-stack { font-size: 0.8rem; line-height: 1.2; }
+    .card-custom { 
+        border-radius: 15px; 
+        border: none; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+    }
+    .btn-status { background: none; border: none; padding: 0; cursor: pointer; transition: transform 0.2s; }
+    .btn-status:hover { transform: scale(1.1); }
+
+    .badge-status { border-radius: 20px; padding: 6px 14px; font-size: 0.75rem; }
+    .breadcrumb { border-radius: 10px; background-color: #f8f7f7; }
+    .card-header { 
+        background-color: #f1f1f1 !important; 
+        border-bottom: 1px solid #edf2f9 !important;
+        font-weight: bold;
+        border-top-left-radius: 12px !important;
+        border-top-right-radius: 12px !important;
+        }
+
+</style>
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            {% include 'partials/messages.html' %}
+        </div>
+    </div>
+
+    <div class="card-custom mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center" style="background-color: #f1f1f1;">
+            <h2 class="m-0 text-dark"><i class="fa fa-list-alt "></i> Listagem de Serviços</h2>
+            <a href="{% url 'servicos:inserir_servico' %}" class="btn btn-success btn-custom shadow-sm px-5">
+                <i class="fa fa-plus-circle"></i> Novo Serviço
+            </a>
+        </div>
+        
+        <div class="px-3 mt-3">
+            <ol class="breadcrumb p-3 mt-4">
+                <li class="breadcrumb-item"><a href="{% url 'core:index' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'servicos:listar_servicos' %}">Serviços</a></li>
+            </ol>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table" width="100%">
+                    <thead>
+                        <tr>
+                            <th class="text-center">ID</th>
+                            <th class="text-center">Pessoa</th>
+                            <th class="text-center">Propriedade</th>
+                            <th class="text-center">Serviço</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-center">Data</th>
+                            <th class="text-center">Opções</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for a in servicos %}
+                        <tr class="shadow-sm">
+                            <td class="text-center">
+                                <span class="badge badge-light border rounded-lg p-2">{{ a.id }}</span>
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'pessoas:detalhe_pessoa' a.propriedade.pessoa.id %}" class="font-weight-bold text-dark">
+                                    {{ a.propriedade.pessoa.nome.upper }}
+                                </a>
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'pessoas:inserir_propriedade' a.propriedade.id %}" class="font-weight-bold text-primary">
+                                    <i class="fa fa-map-marker"></i> {{ a.propriedade.nome_propriedade }}
+                                </a>
+                                <br><small class="text-muted">{{ a.propriedade.get_localidade_display }}</small>
+                            </td>
+                            <td class="text-center font-weight-bold">{{ a.nome_servico }}</td>
+                            <td class="text-center">
+                                <form method="POST" action="{% url 'servicos:alternar_status' a.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-status">
+                                        {% if a.status == "Concluído" %}
+                                            <span class="badge badge-success badge-status shadow-sm">Concluído</span>
+                                        {% else %}
+                                            <span class="badge badge-warning badge-status shadow-sm text-dark">Pendente</span>
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="text-center">
+                                <div class="data-stack text-muted">
+                                    {% if a.status == "Concluído" %}
+                                        <i class="fa fa-calendar-check-o text-success"></i> <b class="text-success">{{ a.data_servico|date:"d/m/y" }}</b>
+                                    {% else %}
+                                        <i class="fa fa-clock-o text-warning"></i> <b class="text-dark">{{ a.data_servico|date:"d/m/y" }}</b>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a href="{% url 'servicos:detalhe_servico' a.id %}" class="btn btn-sm btn-light rounded-lg mr-1 text-primary border shadow-sm"><i class="fa fa-search"></i></a>
+                                    <a href="{% url 'servicos:editar_servico' a.id %}" class="btn btn-sm btn-light rounded-lg mr-1 text-success border shadow-sm"><i class="fa fa-pencil"></i></a>
+                                    <a href="{% url 'servicos:excluir_servico' a.id %}" class="btn btn-sm btn-light rounded-lg text-danger border shadow-sm"><i class="fa fa-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card p-3 mb-5 border-0 bg-transparent">
+        <a href="{% url 'core:index' %}" class="btn btn-dark border btn-custom mr-3 shadow-sm" style="width: fit-content;">
+            <i class="fa fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+{% endblock conteudo %}

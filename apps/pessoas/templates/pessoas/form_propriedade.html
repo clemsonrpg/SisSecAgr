@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block titulo %}- Cadastro de Propriedades{% endblock titulo %}
+
+{% block conteudo %}
+<style>
+
+    .card-custom { 
+        border-radius: 15px; 
+        border: none; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+    }
+
+    .card-header-custom {
+        background-color: #f1f1f1 !important;
+        border-radius: 15px 15px 0 0 !important;
+        border-bottom: 1px solid #e3e6f0;
+    }
+
+    .form-control {
+        height: 46px !important;
+        border-radius: 8px !important;
+        border: 1px solid #d1d3e2 !important;
+    }
+
+    .btn-custom { 
+        border-radius: 10px; 
+        font-weight: 600; 
+        transition: all 0.2s;
+    }
+
+    .btn-custom:hover { transform: translateY(-1px); }
+
+    .propriedade-form {
+        transition: all 0.3s ease;
+        border: 1px solid #e3e6f0 !important;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="card card-custom">
+        <div class="card-header py-3 card-header-custom">
+            <h3 class="m-0 text-dark font-weight-bold h5">
+                <i class="fa fa-home text-success"></i>
+                Cadastro de Propriedades - {{ pessoa.nome }}
+            </h3>
+        </div>
+
+        <div class="card-body p-4">
+            {% include 'partials/messages.html' %}
+
+            <form method="post">
+                {% csrf_token %}
+                {{ formset.management_form }}
+
+                <div id="formset-container">
+                    {% for form in formset %}
+                    <div class="form-row border rounded-lg p-3 mb-3 propriedade-form bg-light shadow-sm">
+                        {{ form.id }}
+                        
+                        <div class="col-md-5 mb-2">
+                            <label class="text-dark small font-weight-bold">Nome da Propriedade</label>
+                            {{ form.nome_propriedade|add_class:"form-control" }}
+                        </div>
+
+                        <div class="col-md-5 mb-2">
+                            <label class="text-dark small font-weight-bold">Localidade</label>
+                            {{ form.localidade|add_class:"form-control" }}
+                        </div>
+
+                        <div class="col-md-2 d-flex align-items-end mb-2">
+                            <div class="d-none">{{ form.DELETE }}</div>
+                            <button type="button" class="btn btn-outline-danger btn-remover w-100 btn-custom">
+                                <i class="fa fa-trash"></i> Remover
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    <button type="button" id="add-form" class="btn btn-outline-primary btn-custom shadow-sm">
+                        <i class="fa fa-plus"></i> Adicionar Outra Propriedade
+                    </button>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-start" style="gap: 15px;">
+                    <a href="javascript:history.back()" class="btn btn-dark btn-custom px-4 shadow-sm">
+                        <i class="fa fa-arrow-left"></i> Voltar
+                    </a>
+                    <button type="submit" class="btn btn-success btn-custom px-5 shadow-sm">
+                        <i class="fa fa-save"></i> Salvar Propriedades
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="empty-form" class="d-none">
+    <div class="form-row border rounded-lg p-3 mb-3 propriedade-form bg-light shadow-sm">
+        <div class="col-md-5 mb-2">
+            <label class="text-dark small font-weight-bold">Nome da Propriedade</label>
+            {{ formset.empty_form.nome_propriedade|add_class:"form-control" }}
+        </div>
+
+        <div class="col-md-5 mb-2">
+            <label class="text-dark small font-weight-bold">Localidade</label>
+            {{ formset.empty_form.localidade|add_class:"form-control" }}
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end mb-2">
+            <button type="button" class="btn btn-outline-danger btn-remover w-100 btn-custom">
+                <i class="fa fa-trash"></i> Remover
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("formset-container");
+    const addButton = document.getElementById("add-form");
+    const totalForms = document.querySelector("input[id$='-TOTAL_FORMS']");
+
+    function atualizarBotoes() {
+        const formsVisiveis = container.querySelectorAll(".propriedade-form:not([style*='display: none'])");
+        container.querySelectorAll(".btn-remover").forEach(btn => {
+            if (formsVisiveis.length <= 1) {
+                btn.disabled = true;
+                btn.classList.add("disabled", "opacity-50");
+            } else {
+                btn.disabled = false;
+                btn.classList.remove("disabled", "opacity-50");
+            }
+        });
+    }
+
+    addButton.addEventListener("click", function () {
+        const formCount = parseInt(totalForms.value);
+        const emptyFormHtml = document.getElementById("empty-form").innerHTML
+            .replace(/__prefix__/g, formCount);
+
+        container.insertAdjacentHTML("beforeend", emptyFormHtml);
+        totalForms.value = formCount + 1;
+        atualizarBotoes();
+    });
+
+    container.addEventListener("click", function (e) {
+        const btn = e.target.closest(".btn-remover");
+        if (btn) {
+            const row = btn.closest(".propriedade-form");
+            const deleteCheckbox = row.querySelector('input[name$="-DELETE"]');
+
+            if (deleteCheckbox) {
+                deleteCheckbox.checked = true;
+                row.style.display = 'none';
+            } else {
+                row.remove();
+                const forms = container.querySelectorAll(".propriedade-form");
+                totalForms.value = forms.length;
+                
+                Array.from(container.querySelectorAll(".propriedade-form")).forEach((form, index) => {
+                    form.querySelectorAll("input, select").forEach(input => {
+                        const name = input.getAttribute("name");
+                        if (name) input.setAttribute("name", name.replace(/-\d+-/, `-${index}-`));
+                        const id = input.getAttribute("id");
+                        if (id) input.setAttribute("id", id.replace(/-\d+-/, `-${index}-`));
+                    });
+                });
+            }
+            atualizarBotoes();
+        }
+    });
+
+    atualizarBotoes();
+});
+</script>
+{% endblock conteudo %}

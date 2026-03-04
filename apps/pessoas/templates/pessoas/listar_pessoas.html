@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block titulo %}- Listagem de Pessoas{% endblock titulo %}
+
+{% block conteudo %}
+<style>
+    .table-responsive {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        padding: 15px !important;
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+   
+    .card-header-custom {
+        background-color: #f1f1f1 !important;
+        border-radius: 15px 15px 0 0 !important; 
+        border-bottom: 1px solid #e3e6f0;
+    }
+    
+    .btn-custom { border-radius: 10px; padding: 10px 25px; font-weight: 600; }
+    .btn-custom:hover { transform: translateY(-2px); }
+
+    .table {
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        margin-top: -10px;
+    }
+
+    .table thead th {
+        background-color: #f8f9fc !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #e3e6f0 !important;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        padding: 18px 10px !important;
+        border-top: none !important;
+    }
+
+    .table tbody tr:nth-child(odd) { background-color: #ffffff !important; }
+    .table tbody tr:nth-child(even) { background-color: #f4f6f9 !important; }
+
+    .table tbody tr {
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        position: relative;
+    }
+
+    .table tbody tr:hover {
+        transform: scale(1.01);
+        box-shadow: 0 8px 15px rgba(0,0,0,0.1) !important;
+        z-index: 99;
+        position: relative;
+    }
+
+    .table td {
+        padding: 12px 10px !important;
+        vertical-align: middle !important;
+        border: none !important;
+    }
+    .card-custom { 
+        border-radius: 15px; 
+        border: none; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+    }
+
+    .servico-coluna { white-space: normal !important; word-wrap: break-word; max-width: 300px; }
+    .link-propriedade { color: #007bff; text-decoration: none; font-weight: 600; }
+    .link-propriedade:hover { text-decoration: underline; }
+    .breadcrumb { border-radius: 10px; background-color: #f8f7f7; }
+</style>
+
+<div class="container-fluid">
+    <div class="card-custom mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center card-header-custom mt-3">
+            <h2 class="m-0 text-dark"><i class="fa fa-users "></i> Listagem de Pessoas</h2>
+            <a href="{% url 'pessoas:inserir_pessoa' %}" class="btn btn-success btn-custom shadow-sm px-5">
+                <i class="fa fa-plus-circle"></i> Cadastrar
+            </a>
+        </div>
+
+        <div class="px-3 mt-3">
+            <ol class="breadcrumb p-3 mt-4">
+                <li class="breadcrumb-item"><a href="{% url 'core:index' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'pessoas:listar_pessoas'%}">Pessoas</a></li>
+            </ol>
+            {% include 'partials/messages.html' %}
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table" id="dataTable" width="100%">
+                    <thead>
+                        <tr>
+                            <th class="text-center">Id</th>
+                            <th class="text-center">Nome</th>
+                            <th class="text-center">E-mail</th>
+                            <th class="text-center">Telefone</th>
+                            <th class="text-center">Propriedades</th>
+                            <th class="text-center">Endereço</th>
+                            <th class="text-center">Data de Nascimento</th>
+                            <th class="text-center">Último Serviço Cadastrado</th>
+                            <th class="text-center">Opções</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for a in pessoas %}
+                        <tr class="shadow-sm">
+                            <td class="text-center">
+                                <span class="badge badge-light border rounded-lg p-2">{{ a.id }}</span>
+                            </td>
+                            <td class="text-center">
+                                <a href="{% url 'pessoas:detalhe_pessoa' a.id %}" class="font-weight-bold text-dark">
+                                    {{ a.nome.upper }}
+                                </a>
+                            </td>
+                            <td class="text-center">{{ a.email|default:"-" }}</td>
+                            <td class="text-center">{{ a.telefone|default:"-" }}</td>
+                            <td class="text-center">
+                                {% for prop in a.propriedades.all %}
+                                    <div class="mb-1">
+                                        <a href="{% url 'pessoas:inserir_propriedade' a.id %}" class="link-propriedade small">
+                                            <i class="fa fa-map-marker"></i> {{ prop.nome_propriedade }} - {{ prop.get_localidade_display }}
+                                        </a>
+                                    </div>
+                                {% empty %}
+                                    <span class="text-muted">Nenhuma</span>
+                                {% endfor %}
+                            </td>
+                            <td class="text-center">{{ a.endereco|default:"-" }}</td>
+                            <td class="text-center">{{ a.data_nascimento|date:"d/m/Y"|default:"-" }}</td>
+                            <td class="text-center servico-coluna">
+                                {% if a.ultimo_servico %}
+                                    <strong><a href="{% url 'servicos:detalhe_servico' a.ultimo_servico.id %}" class="text-dark">{{ a.ultimo_servico.nome_servico }}</strong><br></a>
+
+                                    <small class="text-muted">
+                                        <i class="fa fa-map-marker"></i>
+                                        {{ a.ultimo_servico.propriedade.nome_propriedade }} -
+                                        {{ a.ultimo_servico.propriedade.get_localidade_display }}
+                                    </small><br>
+
+                                    <small class="text-muted">
+                                        {{ a.ultimo_servico.data_servico|date:"d/m/Y" }}
+                                    </small><br>
+                                    
+
+                                    <span class="badge {% if a.ultimo_servico.status == 'Concluído' %}badge-success{% else %}badge-warning text-dark{% endif %}">
+                                        {{ a.ultimo_servico.status }}
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted">Nenhum serviço</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a href="{% url 'pessoas:detalhe_pessoa' a.id %}" class="btn btn-sm btn-light border mr-1 text-primary"><i class="fa fa-search"></i></a>
+                                    <a href="{% url 'pessoas:editar_pessoa' a.id %}" class="btn btn-sm btn-light border mr-1 text-success"><i class="fa fa-pencil"></i></a>
+                                    <a href="{% url 'pessoas:excluir_pessoa' a.id %}" class="btn btn-sm btn-light border text-danger"><i class="fa fa-trash"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card p-3 mb-5 border-0 bg-transparent">
+        <a href="{% url 'core:index' %}" class="btn btn-dark btn-custom shadow-sm" style="width: fit-content;">
+            <i class="fa fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+{% endblock conteudo %}

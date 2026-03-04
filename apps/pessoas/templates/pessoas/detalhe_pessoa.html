@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}- Detalhes da Pessoa{% endblock titulo %}
+
+{% block conteudo %}
+<style>
+    .card-custom {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        margin-bottom: 1.5rem;
+    }
+
+    .card-header-custom {
+        background-color: #f1f1f1 !important;
+        border-radius: 15px 15px 0 0 !important;
+        border-bottom: 1px solid #e3e6f0;
+        padding: 15px 20px;
+    }
+
+    .btn-custom {
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+    .btn-custom:hover {
+        transform: translateY(-2px);
+    }
+
+    .section-title {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        color: #5a5c69;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        margin-bottom: 0;
+    }
+
+    .badge-status {
+        border-radius: 20px;
+        padding: 5px 12px;
+        font-size: 0.75rem;
+    }
+
+    .info-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #e3e6f0;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #858796;
+        font-weight: 600;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #343a40;
+    }
+
+    .servico-item {
+        padding: 12px;
+        border-radius: 10px;
+        background-color: #f8f9fc;
+        margin-bottom: 10px;
+        border: 1px solid #e3e6f0;
+    }
+
+    .servico-item:hover {
+        background-color: #eef1f8;
+        cursor: pointer;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+
+    <div class="card card-custom">
+        <div class="card-header card-header-custom">
+            <h5 class="m-0 font-weight-bold">
+                <i class="fa fa-user-circle mr-2"></i> {{ pessoa.nome }}
+            </h5>
+        </div>
+    </div>
+    {% include 'partials/messages.html' %}
+    <div class="row">
+
+        <div class="col-md-6">
+
+            <div class="card card-custom">
+                <div class="card-header card-header-custom">
+                    <p class="section-title">
+                        <i class="fa fa-id-card mr-2"></i> Informações Pessoais
+                    </p>
+                </div>
+                <div class="card-body">
+
+                    <div class="info-item">
+                        <span class="info-label">Telefone</span><br>
+                        <span class="info-value">{{ pessoa.telefone|default:"-" }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">E-mail</span><br>
+                        <span class="info-value">{{ pessoa.email|default:"-" }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Data de Nascimento</span><br>
+                        <span class="info-value">
+                            {{ pessoa.data_nascimento|date:"d/m/Y"|default:"-" }}
+                        </span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Endereço Principal</span><br>
+                        <span class="info-value">{{ pessoa.endereco|default:"-" }}</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card card-custom">
+                <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
+                    <p class="section-title">
+                        <i class="fa fa-wrench mr-2"></i> Histórico de Serviços
+                    </p>
+                    <a href="{% url 'servicos:inserir_servico' %}" 
+                       class="btn btn-success btn-sm btn-custom">
+                        <i class="fa fa-plus"></i> Inserir Serviço
+                    </a>
+                </div>
+
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+
+                    {% if servicos %}
+                        {% for servico in servicos %}
+                            <div class="servico-item border-left 
+                                {% if servico.status == 'Concluído' %}
+                                    border-success
+                                {% else %}
+                                    border-warning
+                                {% endif %}
+                            " style="border-left-width: 5px !important;">
+
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <h6 class="font-weight-bold text-dark mb-1">
+                                        {{ servico.nome_servico }}
+                                    </h6>
+
+                                    {% if servico.status == "Concluído" %}
+                                        <span class="badge badge-success badge-status">
+                                            {{ servico.status }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-warning badge-status text-dark">
+                                            {{ servico.status }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+
+                                <small class="text-muted">
+                                    <i class="fa fa-home"></i> 
+                                    {{ servico.propriedade.nome_propriedade }}<br>
+                                    <i class="fa fa-calendar"></i> 
+                                    {{ servico.data_servico|date:"d/m/Y" }}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fa fa-folder-open-o fa-2x text-light mb-2"></i>
+                            <p class="text-muted mb-3">Nenhum serviço registrado.</p>
+
+                            <a href="{% url 'servicos:inserir_servico' %}" 
+                               class="btn btn-outline-success btn-custom">
+                                <i class="fa fa-plus"></i> Inserir Primeiro Serviço
+                            </a>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <a href="javascript:history.back()" 
+               class="btn btn-dark btn-custom shadow-sm mb-4">
+                <i class="fa fa-arrow-left"></i> Voltar
+            </a>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="card card-custom">
+                <div class="card-header card-header-custom d-flex justify-content-between align-items-center">
+                    <p class="section-title">
+                        <i class="fa fa-home mr-2"></i> Propriedades Vinculadas
+                    </p>
+                    
+                    <a href="{% url 'pessoas:inserir_propriedade' pessoa.id %}" 
+                       class="btn btn-success btn-sm btn-custom">
+                        <i class="fa fa-pencil-square-o"></i> Gerenciar
+                    </a>
+                </div>
+
+                <div class="card-body">
+
+                    {% for prop in propriedades %}
+                        <a href="{% url 'pessoas:inserir_propriedade' pessoa.id %}" 
+                           class="text-decoration-none">
+
+                            <div class="servico-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1 text-primary font-weight-bold">
+                                        {{ prop.nome_propriedade }}
+                                    </h6>
+                                    <small class="text-muted">
+                                        <i class="fa fa-map-marker"></i>
+                                        {{ prop.get_localidade_display }}
+                                    </small>
+                                </div>
+                                <i class="fa fa-chevron-right text-muted"></i>
+                            </div>
+
+                        </a>
+                    {% empty %}
+                        <div class="text-center py-5">
+                            <i class="fa fa-map-o fa-3x text-light mb-3"></i>
+                            <p class="text-muted mb-4">Nenhuma propriedade cadastrada.</p>
+                            <a href="{% url 'pessoas:inserir_propriedade' pessoa.id %}" 
+                               class="btn btn-outline-success btn-custom">
+                                Cadastrar Primeira Propriedade
+                            </a>
+                        </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
