@@ -28,14 +28,14 @@ def listar_servicos(request):
 @login_required
 def editar_servico(request, id):
     template_name = 'servicos/form_servico.html'
-    servico = get_object_or_404(Servico, id=id) # Use get_object_or_404 por segurança
+    servico = get_object_or_404(Servico, id=id) 
     form = ServicoForm(request.POST or None, request.FILES or None, instance=servico)
     
     if request.method == 'POST':
         if form.is_valid():
             form.save()
             messages.success(request, 'Os dados foram atualizados com sucesso.')
-            return redirect('servicos:listar_servicos') # Ou detalhe_pessoa
+            return redirect('servicos:listar_servicos') 
             
     context = {'form': form}
     return render(request, template_name, context)
@@ -53,7 +53,8 @@ def excluir_servico(request, id):
 def detalhe_servico(request, id):
     template_name = 'servicos/detalhe_servico.html'
     servico = Servico.objects.get(id=id)
-    context = {'servico': servico}
+    next_url = request.GET.get('next')
+    context = {'servico': servico, 'next_url': next_url}
     return render(request, template_name, context)
 @login_required
 def load_propriedades(request):
@@ -67,10 +68,10 @@ def alternar_status(request, id):
     servico = get_object_or_404(Servico, id=id)
     if servico.status == "Pendente":
         servico.status = "Concluído"
-        servico.data_conclusao = date.today() # Define a data de completação hoje
+        servico.data_conclusao = date.today()
     else:
         servico.status = "Pendente"
-        servico.data_conclusao = None # Limpa se voltar para pendente
+        servico.data_conclusao = None 
     
     servico.save()
     return redirect('servicos:listar_servicos')

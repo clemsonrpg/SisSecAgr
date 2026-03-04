@@ -36,6 +36,35 @@
         transition: all 0.3s ease;
         border: 1px solid #e3e6f0 !important;
     }
+    .select2-container--default .select2-selection--single {
+    height: 46px !important;
+    border-radius: 8px !important;
+    border: 1px solid #dcdcdc !important;
+    display: flex !important;
+    align-items: center !important;
+    padding-left: 8px;
+    box-shadow: none !important;
+}
+
+.select2-container--default .select2-selection--single:hover {
+    border-color: #c6c6c6 !important;
+}
+
+.select2-container--default .select2-selection--single:focus,
+.select2-container--default.select2-container--focus .select2-selection--single {
+
+    box-shadow: 0 0 0 0.20rem rgba(0, 110, 255, 0.301) !important;
+}
+
+.select2-container--default .select2-selection__rendered {
+    line-height: 44px !important;
+    font-weight: 500;
+    color: #3a3b45;
+}
+
+.select2-container--default .select2-selection__arrow {
+    height: 46px !important;
+}
 </style>
 
 <div class="container-fluid py-4">
@@ -66,7 +95,7 @@
 
                         <div class="col-md-5 mb-2">
                             <label class="text-dark small font-weight-bold">Localidade</label>
-                            {{ form.localidade|add_class:"form-control" }}
+                            {{ form.localidade|add_class:"form-control select-localidade" }}
                         </div>
 
                         <div class="col-md-2 d-flex align-items-end mb-2">
@@ -109,7 +138,7 @@
 
         <div class="col-md-5 mb-2">
             <label class="text-dark small font-weight-bold">Localidade</label>
-            {{ formset.empty_form.localidade|add_class:"form-control" }}
+            {{ formset.empty_form.localidade|add_class:"form-control select-localidade" }}
         </div>
 
         <div class="col-md-2 d-flex align-items-end mb-2">
@@ -119,6 +148,8 @@
         </div>
     </div>
 </div>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -178,5 +209,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
     atualizarBotoes();
 });
+
+
+var checkJquery = setInterval(function() {
+    if (window.jQuery) {
+        clearInterval(checkJquery);
+
+        $.getScript("https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js", function() {
+
+            function aplicarSelect2() {
+                $('.select-localidade').select2({
+                    placeholder: "Pesquise a localidade...",
+                    allowClear: true,
+                    width: '100%'
+                });
+            }
+
+            aplicarSelect2();
+
+            $('#add-form').on('click', function() {
+                setTimeout(function(){
+                    aplicarSelect2();
+                }, 100);
+            });
+
+        });
+    }
+}, 100);
+
 </script>
 {% endblock conteudo %}

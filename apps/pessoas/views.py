@@ -72,8 +72,10 @@ def detalhe_pessoa(request, id):
     template_name = 'pessoas/detalhe_pessoa.html'
     pessoa = get_object_or_404(Pessoa, id=id)
     propriedades = pessoa.propriedades.prefetch_related('servicos')
+    next_url = request.GET.get('next')
     servicos = Servico.objects.filter(propriedade__pessoa=pessoa)
-    context = {'pessoa': pessoa, 'propriedades': propriedades, 'servicos': servicos}
+    context = {'pessoa': pessoa, 'propriedades': propriedades, 'servicos': servicos, 'next_url': next_url}
+    
     return render(request, template_name, context)
 
 

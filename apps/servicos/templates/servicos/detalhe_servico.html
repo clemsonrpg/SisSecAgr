@@ -127,9 +127,9 @@
             </div>
 
 
-            <a href="{% url 'servicos:listar_servicos' %}" 
+            <a href="{{ next_url|default:'/' }}" 
                class="btn btn-dark btn-custom shadow-sm mb-4">
-                <i class="fa fa-arrow-left"></i> Voltar para Listagem
+                <i class="fa fa-arrow-left"></i> Voltar
             </a>
 
         </div>

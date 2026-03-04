@@ -84,13 +84,13 @@
 <div class="container-fluid">
     <div class="row mb-4">
         <div class="col-12">
-            {% include 'partials/messages.html' %}
+            
         </div>
     </div>
 
     <div class="card-custom mb-4">
         <div class="card-header py-3 d-flex justify-content-between align-items-center" style="background-color: #f1f1f1;">
-            <h2 class="m-0 text-dark"><i class="fa fa-list-alt "></i> Listagem de Serviços</h2>
+            <h2 class="m-0 text-dark"><i class="fa fa-list-alt mr-2"></i>Listagem de Serviços</h2>
             <a href="{% url 'servicos:inserir_servico' %}" class="btn btn-success btn-custom shadow-sm px-5">
                 <i class="fa fa-plus-circle"></i> Novo Serviço
             </a>
@@ -98,11 +98,11 @@
         
         <div class="px-3 mt-3">
             <ol class="breadcrumb p-3 mt-4">
-                <li class="breadcrumb-item"><a href="{% url 'core:index' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'core:index' %}">Página Principal</a></li>
                 <li class="breadcrumb-item"><a href="{% url 'servicos:listar_servicos' %}">Serviços</a></li>
             </ol>
         </div>
-
+        {% include 'partials/messages.html' %}
         <div class="card-body">
             <div class="table-responsive">
                 <table class="table" width="100%">
@@ -112,7 +112,7 @@
                             <th class="text-center">Pessoa</th>
                             <th class="text-center">Propriedade</th>
                             <th class="text-center">Serviço</th>
-                            <th class="text-center">Status</th>
+                            <th class="text-center">Situação</th>
                             <th class="text-center">Data</th>
                             <th class="text-center">Opções</th>
                         </tr>
@@ -124,14 +124,14 @@
                                 <span class="badge badge-light border rounded-lg p-2">{{ a.id }}</span>
                             </td>
                             <td class="text-center">
-                                <a href="{% url 'pessoas:detalhe_pessoa' a.propriedade.pessoa.id %}" class="font-weight-bold text-dark">
+                                <a href="{% url 'pessoas:detalhe_pessoa' a.propriedade.pessoa.id %}?next={{ request.path }} " class="font-weight-bold text-dark">
                                     {{ a.propriedade.pessoa.nome.upper }}
                                 </a>
                             </td>
                             <td class="text-center">
-                                <a href="{% url 'pessoas:inserir_propriedade' a.propriedade.id %}" class="font-weight-bold text-primary">
+                                
                                     <i class="fa fa-map-marker"></i> {{ a.propriedade.nome_propriedade }}
-                                </a>
+
                                 <br><small class="text-muted">{{ a.propriedade.get_localidade_display }}</small>
                             </td>
                             <td class="text-center font-weight-bold">{{ a.nome_servico }}</td>

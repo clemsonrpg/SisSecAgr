@@ -54,7 +54,7 @@
     .card { border-radius: 15px !important; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: all 0.3s ease; background-color: #fff; }
     .card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important; }
     .card-header { background-color: #f1f1f1 !important; border-bottom: 1px solid #e3e6f0 !important; border-top-left-radius: 15px !important; border-top-right-radius: 15px !important; padding: 15px 20px; font-weight: bold; color: #333; }
-    .breadcrumb { border-radius: 12px; background-color: #f8f9fc; border: 1px solid #e3e6f0; }
+    .breadcrumb { border-radius: 10px; background-color: #f8f7f7; }
     .btn { border-radius: 10px !important; font-weight: 600; transition: all 0.2s; }
     
 
@@ -79,7 +79,7 @@
         </div>
 
         <ol class="breadcrumb p-3 shadow-sm">
-            <li class="breadcrumb-item"><a href="{% url 'core:index' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'core:index' %}">Página Principal</a></li>
             <li class="breadcrumb-item"><a href="{% url 'core:relatorios' %}">Relatórios</a></li>
         </ol>
 
@@ -169,14 +169,14 @@
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        <a href="{% url 'pessoas:detalhe_pessoa' r.propriedade.pessoa.id %}" class="font-weight-bold text-dark">
+                                        <a href="{% url 'pessoas:detalhe_pessoa' r.propriedade.pessoa.id %}?next={{ request.path }}" class="font-weight-bold text-dark">
                                             {{ r.propriedade.pessoa.nome.upper }}
                                         </a>
                                     </td>
-                                    <td class="text-center font-weight-bold"><a href="{% url 'servicos:detalhe_servico' r.id %}" class="text-dark">{{ r.nome_servico }}</a></td>
+                                    <td class="text-center font-weight-bold"><a href="{% url 'servicos:detalhe_servico' r.id %}?next={{ request.path }}" class="text-dark">{{ r.nome_servico }}</a></td>
                                     <td class="text-center">
                                         <span class="font-weight-bold text-primary">
-                                            <i class="fa fa-map-marker"></i><a href="{% url 'pessoas:inserir_propriedade' r.pessoa.id %}"> {{ r.propriedade.nome_propriedade }}</a>
+                                            <i class="fa fa-map-marker"></i> {{ r.propriedade.nome_propriedade }}   
                                         </span>
                                         <br><small class="text-muted">{{ r.propriedade.get_localidade_display }}</small>
                                     </td>
